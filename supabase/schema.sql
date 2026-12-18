@@ -140,9 +140,9 @@ alter table public.restaurants add column if not exists delivery_anchor date;   
 alter table public.restaurants add column if not exists advance_days smallint not null default 6;              -- how far ahead customers can order
 alter table public.restaurants add column if not exists allow_same_day boolean not null default true;
 alter table public.restaurants add column if not exists order_cutoff time;                                     -- same-day orders stop at this time (null = no cutoff)
-do $$ begin
-  alter table public.restaurants add constraint restaurants_delivery_mode_check check (delivery_mode in ('daily', 'alternate', 'custom'));
-exception when duplicate_object then null; end $$;
+alter table public.restaurants add column if not exists delivery_days date[] not null default '{}';        -- exact dates, for "pick dates"
+alter table public.restaurants drop constraint if exists restaurants_delivery_mode_check;
+alter table public.restaurants add constraint restaurants_delivery_mode_check check (delivery_mode in ('daily', 'alternate', 'custom', 'dates'));
 do $$ begin
   alter table public.restaurants add constraint restaurants_advance_days_check check (advance_days between 0 and 60);
 exception when duplicate_object then null; end $$;
@@ -269,6 +269,12 @@ begin
   if not found then return out; end if;
   local_now := p_from at time zone r.timezone;
   today := local_now::date;
+  if r.delivery_mode = 'dates' then                        -- the admin's picked dates; the "days ahead" limit does not apply
+    return array(
+      select distinct x from unnest(r.delivery_days) as x
+      where x > today or (x = today and r.allow_same_day and (r.order_cutoff is null or local_now::time < r.order_cutoff))
+      order by x);
+  end if;
   for i in 0..r.advance_days loop
     d := today + i;
     if i = 0 and (not r.allow_same_day or (r.order_cutoff is not null and local_now::time >= r.order_cutoff)) then continue; end if;

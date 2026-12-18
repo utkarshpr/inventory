@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { supabase } from './supabase'
-import { Mark, themeStyle, deliveryDates, zonedNow, deliveryText, WEEKDAYS } from './restaurants'
+import { dateText, Mark, themeStyle, deliveryDates, zonedNow, deliveryText, WEEKDAYS } from './restaurants'
 
 /* Pick which restaurant you are managing. Each option shows that restaurant's logo + name. */
 export function RestaurantSwitcher({ list, active, onPick }) {
@@ -77,9 +77,27 @@ export function OrderAlerts({ alerts, restaurants, onDismiss, onView, onClear, o
 /* This restaurant's own delivery days and WhatsApp group. Changes only affect the selected restaurant. */
 // "https://wa.me/919122132363", "+91 91221 32363" or "9122132363" all become 919122132363
 const normHelp = (v) => { const t = String(v || '').trim(); if (!t) return ''; const m = t.match(/wa\.me\/\+?(\d+)/i); let d = (m ? m[1] : t.replace(/[\s\-()+]/g, '')); if (!/^\d+$/.test(d)) return ''; if (d.length === 10) d = '91' + d; return /^\d{10,15}$/.test(d) ? d : '' }
+function DatePicker({ today, picked, onChange }) {
+  const [month, setMonth] = useState(() => today.slice(0, 7))
+  const [y, m] = month.split('-').map(Number)
+  const step = (n) => setMonth(new Date(Date.UTC(y, m - 1 + n, 1)).toISOString().slice(0, 7))
+  const lead = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7          // weeks start on Monday
+  const length = new Date(Date.UTC(y, m, 0)).getUTCDate()
+  const title = new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+  return <div className="rset-cal" role="group" aria-label="Delivery dates">
+    <div className="rset-cal-head"><button type="button" aria-label="Previous month" disabled={month <= today.slice(0, 7)} onClick={() => step(-1)}>‹</button><b aria-live="polite">{title}</b><button type="button" aria-label="Next month" onClick={() => step(1)}>›</button></div>
+    <div className="rset-cal-grid">
+      {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(d => <span key={d} aria-hidden="true">{d}</span>)}
+      {Array.from({ length: lead }, (_, i) => <i key={`gap${i}`} />)}
+      {Array.from({ length }, (_, i) => { const iso = `${month}-${String(i + 1).padStart(2, '0')}`, on = picked.includes(iso)
+        return <button type="button" key={iso} disabled={iso < today} aria-pressed={on} aria-label={dateText(iso)} className={on ? 'on' : iso === today ? 'today' : ''} onClick={() => onChange(on ? picked.filter(d => d !== iso) : [...picked, iso])}>{i + 1}</button> })}
+    </div>
+    <div className="rset-cal-foot"><small>{picked.length} date{picked.length === 1 ? '' : 's'} picked</small>{picked.length > 0 && <button type="button" className="text-btn" onClick={() => onChange([])}>Clear all</button>}</div>
+  </div>
+}
 export function RestaurantSettings({ r, secrets, onSave }) {
   const todayIso = zonedNow(r.timezone || 'Asia/Kolkata').date
-  const init = () => ({ chargeMode: r.charge_mode || 'fixed', fee: String(r.delivery_fee == null ? 0 : r.delivery_fee), freeAbove: r.free_delivery_above == null ? '' : String(r.free_delivery_above), prep: r.prep_minutes == null ? '' : String(r.prep_minutes), unpaidCancel: r.unpaid_cancel_minutes == null ? '' : String(r.unpaid_cancel_minutes), mode: r.delivery_mode || 'daily', weekdays: r.delivery_weekdays || [], anchor: r.delivery_anchor || todayIso, ahead: r.advance_days == null ? 6 : r.advance_days, sameDay: r.allow_same_day !== false, cutoff: (r.order_cutoff || '').slice(0, 5), whatsapp: r.whatsapp_url || '', review: r.review_url || '', help: r.help_whatsapp || '', upi: r.upi_id || '', upiPersonal: Boolean(r.upi_personal), lowStock: r.low_stock_alerts !== false, minOrder: String(r.min_order_value == null ? 0 : r.min_order_value), topic: (secrets && secrets.alert_topic) || '' })
+  const init = () => ({ chargeMode: r.charge_mode || 'fixed', fee: String(r.delivery_fee == null ? 0 : r.delivery_fee), freeAbove: r.free_delivery_above == null ? '' : String(r.free_delivery_above), prep: r.prep_minutes == null ? '' : String(r.prep_minutes), unpaidCancel: r.unpaid_cancel_minutes == null ? '' : String(r.unpaid_cancel_minutes), mode: r.delivery_mode || 'daily', weekdays: r.delivery_weekdays || [], days: (r.delivery_days || []).filter(d => d >= todayIso), anchor: r.delivery_anchor || todayIso, ahead: r.advance_days == null ? 6 : r.advance_days, sameDay: r.allow_same_day !== false, cutoff: (r.order_cutoff || '').slice(0, 5), whatsapp: r.whatsapp_url || '', review: r.review_url || '', help: r.help_whatsapp || '', upi: r.upi_id || '', upiPersonal: Boolean(r.upi_personal), lowStock: r.low_stock_alerts !== false, minOrder: String(r.min_order_value == null ? 0 : r.min_order_value), topic: (secrets && secrets.alert_topic) || '' })
   const [f, setF] = useState(init)
   useEffect(() => { setF(init()) }, [r.id, secrets && secrets.alert_topic])
   const set = (patch) => setF(cur => ({ ...cur, ...patch }))
@@ -99,24 +117,25 @@ export function RestaurantSettings({ r, secrets, onSave }) {
       setTestMsg(res.ok ? 'Test sent. Check your phone.' : 'The alert service did not accept that. Check the topic.')
     } catch { setTestMsg('Could not reach the alert service. Check your internet connection.') }
   }
-  const effective = { ...r, delivery_mode: f.mode, delivery_weekdays: f.weekdays, delivery_anchor: f.mode === 'alternate' ? f.anchor : null, advance_days: Number(f.ahead), allow_same_day: f.sameDay, order_cutoff: f.cutoff || null }
+  const effective = { ...r, delivery_mode: f.mode, delivery_weekdays: f.weekdays, delivery_days: f.days, delivery_anchor: f.mode === 'alternate' ? f.anchor : null, advance_days: Number(f.ahead), allow_same_day: f.sameDay, order_cutoff: f.cutoff || null }
   const preview = deliveryDates(effective)
   const helpOkF = !f.help.trim() || Boolean(normHelp(f.help))
   const reviewOkF = !f.review.trim() || /^https:\/\/(g\.page|www\.google\.com|google\.com|maps\.app\.goo\.gl|goo\.gl|search\.google\.com)\//.test(f.review.trim())
   const waOk = !f.whatsapp.trim() || /^https:\/\/chat\.whatsapp\.com\//.test(f.whatsapp.trim())
   const customEmpty = f.mode === 'custom' && !f.weekdays.length
+  const datesEmpty = f.mode === 'dates' && !f.days.some(d => d >= todayIso)
   const toggleDay = (d) => set({ weekdays: f.weekdays.includes(d) ? f.weekdays.filter(x => x !== d) : [...f.weekdays, d] })
   const aheadOptions = [...new Set([1, 2, 3, 5, 7, 10, 14, 21, 30, Number(f.ahead)])].sort((a, b) => a - b)
   const submit = (e) => {
     e.preventDefault()
-    if (customEmpty || !waOk || !reviewOkF || !helpOkF || !topicOk || !minOk || !upiOk || !feeOk || !freeOk || !prepOk || !cancelOk) return
-    onSave({ charge_mode: f.chargeMode, delivery_fee: Number(f.fee || 0), free_delivery_above: f.freeAbove === '' ? null : Number(f.freeAbove), prep_minutes: f.prep === '' ? null : Number(f.prep), unpaid_cancel_minutes: f.unpaidCancel === '' ? null : Number(f.unpaidCancel), delivery_mode: f.mode, delivery_weekdays: f.mode === 'custom' ? f.weekdays : [], delivery_anchor: f.mode === 'alternate' ? f.anchor : null, advance_days: Number(f.ahead), allow_same_day: f.sameDay, order_cutoff: f.cutoff || null, whatsapp_url: f.whatsapp.trim() || null, review_url: f.review.trim() || null, help_whatsapp: normHelp(f.help) || null, upi_id: f.upi.trim() || null, upi_personal: f.upiPersonal, low_stock_alerts: f.lowStock, min_order_value: Number(f.minOrder || 0) }, { alert_topic: f.topic.trim() || null })
+    if (customEmpty || datesEmpty || !waOk || !reviewOkF || !helpOkF || !topicOk || !minOk || !upiOk || !feeOk || !freeOk || !prepOk || !cancelOk) return
+    onSave({ charge_mode: f.chargeMode, delivery_fee: Number(f.fee || 0), free_delivery_above: f.freeAbove === '' ? null : Number(f.freeAbove), prep_minutes: f.prep === '' ? null : Number(f.prep), unpaid_cancel_minutes: f.unpaidCancel === '' ? null : Number(f.unpaidCancel), delivery_mode: f.mode, delivery_weekdays: f.mode === 'custom' ? f.weekdays : [], delivery_anchor: f.mode === 'alternate' ? f.anchor : null, ...(f.mode === 'dates' ? { delivery_days: [...f.days].sort() } : {}), advance_days: Number(f.ahead), allow_same_day: f.sameDay, order_cutoff: f.cutoff || null, whatsapp_url: f.whatsapp.trim() || null, review_url: f.review.trim() || null, help_whatsapp: normHelp(f.help) || null, upi_id: f.upi.trim() || null, upi_personal: f.upiPersonal, low_stock_alerts: f.lowStock, min_order_value: Number(f.minOrder || 0) }, { alert_topic: f.topic.trim() || null })
   }
   return <form className="panel rset" onSubmit={submit}>
     <div className="panel-heading"><div><h3>Delivery days · {r.name}</h3><p>Customers can only pick these days when ordering. This changes {r.name} only.</p></div></div>
     <div className="rset-body">
       <div className="rset-modes" role="radiogroup" aria-label="Delivery schedule">
-        {[['daily', 'Every day'], ['alternate', 'Alternate days'], ['custom', 'Choose days']].map(([v, label]) => <label key={v} className={f.mode === v ? 'rset-mode on' : 'rset-mode'}><input type="radio" name="delivery-mode" checked={f.mode === v} onChange={() => set({ mode: v })} />{label}</label>)}
+        {[['daily', 'Every day'], ['alternate', 'Alternate days'], ['custom', 'Weekdays'], ['dates', 'Pick dates']].map(([v, label]) => <label key={v} className={f.mode === v ? 'rset-mode on' : 'rset-mode'}><input type="radio" name="delivery-mode" checked={f.mode === v} onChange={() => set({ mode: v })} />{label}</label>)}
       </div>
       {f.mode === 'alternate' && <label className="rset-field">First delivery day
         <input type="date" required value={f.anchor} onChange={e => set({ anchor: e.target.value })} />
@@ -125,10 +144,12 @@ export function RestaurantSettings({ r, secrets, onSave }) {
         {[1, 2, 3, 4, 5, 6, 0].map(d => <button type="button" key={d} aria-pressed={f.weekdays.includes(d)} className={f.weekdays.includes(d) ? 'rset-day on' : 'rset-day'} onClick={() => toggleDay(d)}>{WEEKDAYS[d]}</button>)}
       </div>}
       {customEmpty && <p className="rset-warn" role="alert">Choose at least one delivery day.</p>}
+      {f.mode === 'dates' && <DatePicker today={todayIso} picked={f.days} onChange={days => set({ days })} />}
+      {datesEmpty && <p className="rset-warn" role="alert">Tap at least one date.</p>}
 
       <div className="rset-row">
-        <label className="rset-field">Customers can order
-          <select value={f.ahead} onChange={e => set({ ahead: Number(e.target.value) })}>{aheadOptions.map(n => <option key={n} value={n}>up to {n} day{n === 1 ? '' : 's'} ahead</option>)}</select></label>
+        {f.mode !== 'dates' && <label className="rset-field">Customers can order
+          <select value={f.ahead} onChange={e => set({ ahead: Number(e.target.value) })}>{aheadOptions.map(n => <option key={n} value={n}>up to {n} day{n === 1 ? '' : 's'} ahead</option>)}</select></label>}
         <label className="rset-check"><input type="checkbox" checked={f.sameDay} onChange={e => set({ sameDay: e.target.checked })} />Accept same-day orders</label>
         {f.sameDay && <label className="rset-field">Stop same-day orders at
           <input type="time" value={f.cutoff} onChange={e => set({ cutoff: e.target.value })} /><small>Leave empty for no cut-off.</small></label>}

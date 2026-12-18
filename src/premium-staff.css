@@ -1,0 +1,186 @@
+/* Premium layer for the staff dashboard: one card style, readable type, tidy order tickets. */
+.app-shell{--s-hair:rgba(46,24,12,.1);--s-lift:0 1px 2px rgba(46,24,12,.04),0 12px 28px -18px rgba(46,24,12,.22);--s-display:'Fraunces',Georgia,serif;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+.app-shell button,.app-shell input,.app-shell select,.app-shell textarea{font-family:inherit}
+.app-shell header h1,.app-shell .panel-heading h3,.app-shell .section-title h2,.app-shell .today-menu h2,.app-shell .goal-name,.app-shell .attention h3,.app-shell .hero h2,.app-shell .modal h2,.app-shell .modal h3,.app-shell .detail-top h2,.app-shell .brand .c-mark-name{font-family:var(--s-display);font-weight:560;letter-spacing:-.01em}
+.app-shell header h1{font-size:32px;line-height:1.15;text-wrap:balance}
+.app-shell .panel-heading h3,.app-shell .attention h3{font-size:18px}
+.app-shell .eyebrow,.app-shell .hero-kicker{font-size:11px;font-weight:700;letter-spacing:.14em}
+.app-shell .panel-heading p,.app-shell .section-title p{font-size:13px;line-height:1.45}
+
+/* one card style everywhere */
+.app-shell .panel,.app-shell .stat,.app-shell .recipe-card{background:#fff;border:1px solid var(--s-hair);border-radius:18px;box-shadow:var(--s-lift)}
+.app-shell .stat{padding:18px}
+.app-shell .stat p,.app-shell .stat small{font-size:12.5px}
+.app-shell .stat strong{font-size:27px;font-weight:700;letter-spacing:-.02em}
+.app-shell .stat span{font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px}
+.app-shell .content-grid{align-items:start}
+
+/* sidebar */
+.app-shell .sidebar{background:linear-gradient(180deg,var(--t-side),color-mix(in srgb,var(--t-side) 82%,#000))}
+.app-shell .sidebar .nav{font-size:14px;border-radius:10px}
+.app-shell .sidebar .nav.active{box-shadow:none;background:rgba(255,255,255,.12)}
+.app-shell .profile b{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+
+/* top controls: quiet until something needs you */
+.app-shell .rs-btn,.app-shell .icon-btn{border:1px solid var(--s-hair);box-shadow:var(--s-lift)}
+.app-shell .open-toggle{border-width:1px}
+.app-shell .ls-pill,.app-shell .ls-chip{min-height:30px;font-size:12.5px;font-weight:600}
+.app-shell .ls-chip{border:1px solid var(--s-hair);background:transparent}
+.app-shell .ls-chip.on{background:#fff;border-color:var(--s-hair)}
+.app-shell .ls-chip.warn{background:#FFF1CC;border-color:#E0B23C}
+.app-shell .primary{border-radius:12px;font-size:13.5px;padding:12px 18px}
+.app-shell .text-btn{font-size:13px;font-weight:700}
+
+/* overview */
+.app-shell .hero{min-height:0;border-radius:22px;padding:30px 32px;box-shadow:0 20px 40px -24px rgba(46,24,12,.55)}
+.app-shell .hero h2{font-size:28px;margin:8px 0 6px}
+.app-shell .hero p{font-size:14.5px;line-height:1.5}
+.app-shell .hero button{border-radius:10px;padding:11px 16px;font-size:13px}
+.app-shell .goalcard,.app-shell .attention{margin-top:16px;padding:20px 22px}
+.app-shell .goal-bar{height:10px}
+.app-shell .attention li{min-height:40px;border-top:1px solid var(--s-hair);padding-top:8px}
+.app-shell .attention li b{background:var(--t-soft-2);color:var(--t-text)}
+.app-shell .insight b{font-size:13px}
+.app-shell .insight p,.app-shell .prep p,.app-shell .prep b,.app-shell .prep div{font-size:12px}
+.app-shell .food-art{font-family:var(--s-display);font-size:42px;color:var(--t-text);background:linear-gradient(140deg,var(--t-soft-2),var(--t-soft))}
+.app-shell .mini-art,.app-shell .big-art,.app-shell .menu-dish>span{font-family:var(--s-display);font-weight:600;color:var(--t-text);background:var(--t-soft)}
+.app-shell .menu-dish>span{flex:none;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+.app-shell .recipe-info b{font-size:14px}
+.app-shell .recipe-info small,.app-shell .recipe-metrics{font-size:12px}
+.app-shell .menu-dish b{font-size:13px}
+.app-shell .menu-dish small{font-size:11.5px}
+.app-shell .menu-dish button{font-size:11.5px;padding:7px 10px;border-radius:8px}
+
+/* filters */
+.app-shell .filters select,.app-shell .search{min-height:42px;border:1px solid var(--s-hair);border-radius:12px;background-color:#fff;font-size:13px}
+.app-shell .search input{font-size:13.5px}
+.app-shell .tab{font-size:13.5px;font-weight:600}
+
+/* ---- order tickets ---- */
+.app-shell .order-table{display:grid;gap:12px;padding:0 14px 14px}
+.app-shell .full-orders{background:transparent;border:0;box-shadow:none}
+.app-shell .full-orders .order-table{padding:0}
+.app-shell .order-table .order-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;grid-template-areas:"av person total status" "items items items items" "actions actions actions actions";gap:12px 14px;align-items:start;padding:18px;border:1px solid var(--s-hair);border-radius:16px;background:#fff}
+.app-shell .full-orders .order-table .order-row{box-shadow:var(--s-lift)}
+.app-shell .order-row .avatar{grid-area:av;width:40px;height:40px;flex-basis:40px;font-size:12px;background:var(--t-soft-2);color:var(--t-text)}
+.app-shell .order-row .order-person{grid-area:person;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0}
+.app-shell .order-row .order-person>b{flex:1 0 100%;font-size:16px}
+.app-shell .order-row .order-person>span:not(.pay-tag):not(.cancel-why){flex:1 0 100%;font-size:12.5px;margin:0}
+.app-shell .order-row .pay-tag{margin:2px 0 0;font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}
+.app-shell .order-row .cancel-why{flex:1 0 100%;font-size:12.5px;color:#B83221}
+.app-shell .order-table .order-row .order-total{grid-area:total;display:block;text-align:right;font-size:19px;font-weight:750}
+.app-shell .order-row .order-total span{font-size:11.5px;font-weight:500}
+.app-shell .order-table .order-row .order-items{grid-area:items;display:block;white-space:normal;overflow:visible;padding:12px 14px;border-radius:12px;background:var(--c-bg);color:var(--ink);font-size:14px;line-height:1.5}
+.app-shell .order-row .order-items>div:first-child{font-weight:600}
+.app-shell .order-row .order-meta{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin-top:8px;font-size:12.5px}
+.app-shell .order-row .om-addr{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;max-width:100%}
+.app-shell .order-row .om-text{min-width:0;overflow-wrap:anywhere}
+.app-shell .order-row .om-addr .copy-mini{flex:none;min-height:28px}
+.app-shell .order-table .order-row .status-select{grid-area:status;justify-self:end;align-self:start;min-height:36px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:700}
+.app-shell .order-table .order-row .row-actions{grid-area:actions;display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+.app-shell .order-table .order-row .row-actions>*{display:inline-flex;align-items:center;justify-content:center;min-height:38px;min-width:0;padding:0 14px;border:1px solid var(--s-hair);border-radius:10px;background:#fff;color:var(--ink);font-size:13px;font-weight:650;white-space:nowrap}
+.app-shell .order-table .order-row .row-actions>.next-step{order:2;background:var(--t-side);border-color:transparent;color:#fff}
+.app-shell .order-table .order-row .row-actions>.pay-confirm{order:2;background:#A82E1E;border-color:transparent;color:#fff}
+.app-shell .order-table .order-row .row-actions>.wa-order{color:#17713f}
+.app-shell .order-table .order-row .row-actions>.wa-none{opacity:.45}
+.app-shell .day-head{background:transparent;border:0;padding:8px 4px 0}
+.app-shell .orders-panel .day-head{padding-inline:4px}
+
+.app-shell .inventory-row,.app-shell .report-row{font-size:13.5px}
+.app-shell .modal{border-radius:22px}
+
+@media(max-width:760px){
+  .app-shell main>header{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:10px}
+  .app-shell main>header>div:first-child{flex:1 1 auto;min-width:0}
+  .app-shell header h1{font-size:26px}
+  .app-shell .header-actions{margin-left:auto;justify-content:flex-end}
+  .app-shell .header-actions .primary{order:2;width:44px;padding:0;border-radius:12px}
+  .app-shell .live-strip{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-16px;padding-inline:16px}
+  .app-shell .live-strip>*{flex:none}
+  .app-shell .live-strip::-webkit-scrollbar{display:none}
+  .app-shell .sidebar .nav{font-size:10.5px}
+  .app-shell .hero{padding:24px 22px}
+  .app-shell .hero h2{font-size:23px}
+  .app-shell .order-table{padding:0 10px 10px}
+  .app-shell .order-table .order-row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"person total" "items items" "status status" "actions actions";padding:14px}
+  .app-shell .order-table .order-row .avatar{display:none}
+  .app-shell .order-table .order-row .status-select{justify-self:stretch;width:100%;min-height:42px}
+  .app-shell .order-table .order-row .row-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  .app-shell .order-table .order-row .row-actions>*{min-height:42px;padding:0 6px}
+  .app-shell .order-table .order-row .row-actions>.next-step,.app-shell .order-table .order-row .row-actions>.pay-confirm{grid-column:1/-1;order:-1}
+}
+
+/* page changes slide in, never start invisible */
+@keyframes s-page{from{transform:translateY(8px)}to{transform:none}}
+
+/* new-order / verify-payment popup */
+.app-shell .oa-card .oa-head{display:flex;flex-direction:row;align-items:center;gap:8px;margin:0 0 8px}
+.app-shell .oa-card .oa-head .c-mark-name{display:none}
+.app-shell .oa-card .oa-x{flex:none}
+.app-shell .oa-card{border:1px solid rgba(255,255,255,.14);border-radius:20px}
+
+@media(max-width:760px){
+  .app-shell .pay-row{padding:16px}
+  .app-shell .pay-state>*{display:inline-flex;align-items:center;min-height:36px;border-radius:10px}
+  .app-shell .pay-state>.edit-order,.app-shell .pay-state>.text-btn{padding:0 14px;border:1px solid var(--s-hair);background:#fff}
+  .app-shell .pay-state>.pay-confirm{background:#A82E1E;border-color:transparent;color:#fff}
+  .app-shell .pay-state>.pay-pill{min-height:0;border-radius:999px}
+  .app-shell .prep-filters{margin-inline:16px}
+  .app-shell .prep-list,.app-shell .prep-sum,.app-shell .prep-wait,.app-shell .prep-empty{margin-inline:16px}
+  .app-shell .prep-page .panel{padding-bottom:16px}
+  .app-shell .panel-heading>.primary{flex:none;white-space:nowrap}
+  .app-shell .data-page .inventory-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 10px;padding:16px}
+  .app-shell .data-page .inventory-row>b{grid-column:1/-1;font-size:15.5px}
+  .app-shell .data-page .inventory-row>span{font-size:14px;font-weight:600;color:var(--ink)}
+  .app-shell .data-page .inventory-row>span::before{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+  .app-shell .data-page .inventory-row>span:nth-of-type(1)::before{content:'On hand'}
+  .app-shell .data-page .inventory-row>span:nth-of-type(2)::before{content:'Reorder at'}
+  .app-shell .data-page .inventory-row>span:nth-of-type(3)::before{content:'Unit cost'}
+  .app-shell .data-page .inventory-row>.inv-status{grid-column:1/-1}
+  .app-shell .data-page .inventory-row>.inv-status::before{content:none}
+}
+
+.app-shell .report-split .panel-heading,.app-shell .day-end .panel-heading{padding:0 0 14px}
+.app-shell .help-page ul{padding:0 20px 18px}
+.app-shell .help-page li:last-child{border-bottom:0;padding-bottom:0}
+
+@media(max-width:760px){
+  .app-shell .order-table .order-row .edit-order.pay-confirm{grid-column:1/-1}
+  .app-shell .filters:has(>.delivery-sheet-btn){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .app-shell .filters>.delivery-sheet-btn{grid-column:1/-1;grid-row:2;justify-self:start}
+  .app-shell .filters:has(>.delivery-sheet-btn)>select{width:100%;min-width:0}
+}
+
+.modal .rset-check{display:flex;flex-direction:row;align-items:center;gap:10px}
+@media(max-width:760px){
+  .modal .cancel-actions{display:flex;flex-direction:column-reverse;align-items:stretch;gap:6px}
+  .modal .cancel-actions>button{width:100%;min-height:46px;justify-content:center}
+}
+
+/* phone: today's menu folds into one row */
+.app-shell .today-menu>.menu-toggle{display:none}
+@media(max-width:760px){
+  .app-shell .today-menu{padding:0}
+  .app-shell .today-menu>.menu-toggle{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 16px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .app-shell .menu-toggle span{display:grid}
+  .app-shell .menu-toggle b{font-size:16px}
+  .app-shell .menu-toggle small{font-size:12.5px;color:var(--muted)}
+  .app-shell .menu-toggle em{font-style:normal;font-weight:700;font-size:14px;color:#7C2D12}
+  .app-shell .today-menu>:not(.menu-toggle){display:none}
+  .app-shell .today-menu.open>.today-menu-head,.app-shell .today-menu.open>.menu-board{display:flex;margin-inline:16px}
+  .app-shell .today-menu.open>.menu-board{padding-bottom:16px}
+  .app-shell .today-menu.open>.today-menu-head :is(.eyebrow,h2){display:none}
+}
+@media(max-width:760px){.app-shell main>header{flex-wrap:nowrap}.app-shell main>header .header-actions{flex:none}}
+
+/* pick exact delivery dates */
+.app-shell .rset-cal{max-width:380px;padding:12px;border:1px solid var(--s-hair);border-radius:16px;background:#fff}
+.app-shell .rset-cal-head,.app-shell .rset-cal-foot{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.app-shell .rset-cal-head button{width:44px;height:44px;border:0;background:transparent;color:inherit;font-size:24px;cursor:pointer}
+.app-shell .rset-cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:6px 0;text-align:center}
+.app-shell .rset-cal-grid>span{font-size:11.5px;font-weight:600;color:var(--muted)}
+.app-shell .rset-cal-grid>button{min-height:42px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.app-shell .rset-cal-grid>button.today{border-color:var(--s-hair)}
+.app-shell .rset-cal-grid>button.on{background:#7C2D12;color:#fff}
+.app-shell .rset-cal button:disabled{opacity:.3;cursor:default}
+.app-shell .rset-cal-foot{min-height:32px}

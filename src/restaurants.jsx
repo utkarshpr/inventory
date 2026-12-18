@@ -11,7 +11,7 @@ export const LOGOS = { 'salt-and-saffron': saltLogo, 'oven-and-chives': chivesLo
 export const logoFor = (slug) => LOGOS[slug] || null
 
 // Used until the database answers (or if it can't be reached), so a name + logo is always shown.
-const DELIVERY_DEFAULTS = { min_order_value: 0, timezone: 'Asia/Kolkata', delivery_mode: 'daily', delivery_weekdays: [], delivery_anchor: null, advance_days: 6, allow_same_day: true, order_cutoff: null }
+const DELIVERY_DEFAULTS = { min_order_value: 0, timezone: 'Asia/Kolkata', delivery_mode: 'daily', delivery_weekdays: [], delivery_days: [], delivery_anchor: null, advance_days: 6, allow_same_day: true, order_cutoff: null }
 export const FALLBACK = [
   { id: null, slug: 'salt-and-saffron', name: 'Salt & Saffron', tagline: 'Cloud kitchen', location: '', order_prefix: 'SS', is_open: true, closed_message: null, whatsapp_url: 'https://chat.whatsapp.com/DGSd2zyxnJJ3vDUPs37OSy?s=cl&p=a&iam=2', ...DELIVERY_DEFAULTS },
   { id: null, slug: 'oven-and-chives', name: 'Oven & Chives', tagline: 'Fresh from the oven', location: '', order_prefix: 'OC', is_open: true, closed_message: null, whatsapp_url: 'https://chat.whatsapp.com/G4GsNiGEmGlIwk1EbcFiRM', ...DELIVERY_DEFAULTS },
@@ -21,8 +21,8 @@ const THEMES = {
   // Terracotta disc, gold rim, cream line-art
   'salt-and-saffron': {
     bg: '#FBF5EC', surface: '#FFFFFF', ink: '#2E1408', muted: '#7B6454', line: '#E9DDCE',
-    hero: 'linear-gradient(150deg,#B84E24 0%,#96391A 48%,#6E2609 100%)', heroInk: '#FCEFD8',
-    btn: 'linear-gradient(135deg,#B84E24,#8A3216)', btnInk: '#FFF4E0',
+    hero: 'radial-gradient(120% 80% at 50% 0%,#9C4220 0%,#73290F 46%,#3F1405 100%)', heroInk: '#FCEFD8',
+    btn: '#7C2D12', btnInk: '#FFF4E0',
     heroBtn: 'linear-gradient(135deg,#F4D58F,#DDA645)', heroBtnInk: '#3A1608',
     accent: 'linear-gradient(135deg,#F4D58F,#DDA645)', accentInk: '#3A1608', accentSolid: '#E2B055',
     dark: '#3A1608', darkInk: '#FCEFD8',
@@ -31,8 +31,8 @@ const THEMES = {
   // Sage disc, cream ring, deep-forest lettering
   'oven-and-chives': {
     bg: '#F6F5EC', surface: '#FFFFFF', ink: '#1F2E25', muted: '#5F6D61', line: '#DDE0CE',
-    hero: 'linear-gradient(150deg,#EAEDDA 0%,#D3DAB9 52%,#B9C79B 100%)', heroInk: '#1F2E25',
-    btn: 'linear-gradient(135deg,#34503F,#1D3226)', btnInk: '#F5F1E1',
+    hero: 'radial-gradient(120% 80% at 50% 0%,#F4F4E6 0%,#DCE2C6 55%,#BCC89F 100%)', heroInk: '#1F2E25',
+    btn: '#24392C', btnInk: '#F5F1E1',
     heroBtn: 'linear-gradient(135deg,#34503F,#1D3226)', heroBtnInk: '#F5F1E1',
     accent: 'linear-gradient(135deg,#DDE5C2,#BFCD9D)', accentInk: '#1F2E25', accentSolid: '#C2D0A0',
     dark: '#1F3328', darkInk: '#F5F1E1',
@@ -117,6 +117,8 @@ export function deliveryDates(r, now = new Date()) {
   const cutoff = r.order_cutoff ? (r.order_cutoff.length === 5 ? r.order_cutoff + ':00' : r.order_cutoff) : null
   const weekdays = r.delivery_weekdays || []
   const out = []
+  const sameDayClosed = r.allow_same_day === false || (cutoff && time >= cutoff)
+  if (r.delivery_mode === 'dates') return [...new Set(r.delivery_days || [])].filter(d => d > today || (d === today && !sameDayClosed)).sort()
   for (let i = 0; i <= (r.advance_days == null ? 6 : r.advance_days); i++) {
     if (i === 0 && (r.allow_same_day === false || (cutoff && time >= cutoff))) continue
     const d = addDaysIso(today, i)
@@ -141,6 +143,12 @@ export function dayParts(iso, today) {
 }
 export const deliveryText = (iso, today) => { const l = dayLabel(iso, today), t = dateText(iso); return l === t ? t : `${l}, ${t}` }
 export function scheduleLabel(r) {
+  if (r.delivery_mode === 'dates') {
+    const today = zonedNow(r.timezone || 'Asia/Kolkata').date
+    const days = [...(r.delivery_days || [])].filter(d => d >= today).sort()
+    if (!days.length) return 'on no days right now'
+    return `on ${days.slice(0, 3).map(dateText).join(', ')}${days.length > 3 ? ' and more' : ''}`
+  }
   if (r.delivery_mode === 'alternate') return 'every other day'
   if (r.delivery_mode === 'custom') {
     const days = [1, 2, 3, 4, 5, 6, 0].filter(d => (r.delivery_weekdays || []).includes(d)).map(d => WEEKDAYS[d])
@@ -150,7 +158,7 @@ export function scheduleLabel(r) {
 }
 
 /* Tab title, browser colour and icon follow the restaurant being viewed */
-const BROWSER_COLOR = { 'salt-and-saffron': '#96391A', 'oven-and-chives': '#D3DAB9' }
+const BROWSER_COLOR = { 'salt-and-saffron': '#96401F', 'oven-and-chives': '#F4F4E6' }
 export function usePageBrand(r, title) {
   useEffect(() => {
     document.title = title || (r ? `${r.name} · Order online` : 'Order food online')

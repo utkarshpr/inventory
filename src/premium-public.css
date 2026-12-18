@@ -1,0 +1,130 @@
+/* Premium layer for customer pages: serif display type, hairlines, quiet depth.
+   Colours still come only from the restaurant theme (restaurants.jsx). */
+.c-app{--c-display:'Fraunces',Georgia,'Times New Roman',serif;--c-hair:color-mix(in srgb,var(--c-ink) 11%,transparent);--c-lift:0 1px 2px color-mix(in srgb,var(--c-ink) 5%,transparent),0 10px 28px -14px color-mix(in srgb,var(--c-ink) 22%,transparent)}
+.c-app button,.c-app input,.c-app select,.c-app textarea{font-family:inherit}
+.c-app .c-wordmark,.c-app .c-h1,.c-app .c-h2,.c-app .c-tile-name,.c-app .c-dlg-title,.c-app .c-upi-title,.c-app.c-order .c-bar-mark .c-mark-name{font-family:var(--c-display);font-variation-settings:normal;font-weight:560;letter-spacing:-.012em;text-wrap:balance}
+.c-app .c-h1,.c-app.c-order .c-page .c-h1{font-size:30px;line-height:1.12}
+.c-app .c-h2{font-size:21px}
+
+/* entrances only slide: content is never invisible while an animation waits */
+@keyframes c-rise-in{from{transform:translateY(10px)}to{transform:none}}
+@keyframes c-logo-in{from{transform:scale(.94)}to{transform:none}}
+
+/* ---- restaurant page hero ---- */
+.c-app .c-hero{position:relative;isolation:isolate;min-height:min(88svh,780px);gap:24px;border-radius:0 0 28px 28px;text-align:center}
+.c-app .c-hero::after{content:'';position:absolute;inset:10px 10px 10px;border:1px solid color-mix(in srgb,var(--c-hero-ink) 16%,transparent);border-radius:20px;pointer-events:none;z-index:-1}
+.c-app .c-pills{justify-content:center;flex-wrap:nowrap;gap:6px;padding-top:6px}
+.c-app .c-pill-link{min-height:42px;border-width:1px;min-width:0;padding-right:12px;border-color:color-mix(in srgb,var(--c-hero-ink) 20%,transparent)}
+.c-app .c-pill-link.on{border-color:color-mix(in srgb,var(--c-hero-ink) 55%,transparent);background:color-mix(in srgb,var(--c-hero-ink) 12%,transparent)}
+.c-app .c-pill-link:not(.on){opacity:.75}
+.c-app .c-hero-brand{align-items:center;gap:12px}
+.c-app .c-logo-lg{width:104px;height:104px;box-shadow:0 0 0 1px color-mix(in srgb,var(--c-hero-ink) 55%,transparent),0 0 0 7px color-mix(in srgb,var(--c-hero-ink) 9%,transparent),0 18px 40px rgba(0,0,0,.22)}
+.c-app .c-wordmark,.c-app h1.c-wordmark{font-size:clamp(46px,13.5vw,76px);line-height:1;margin-top:8px}
+.c-app .c-tagline{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
+.c-app .c-tagline::before,.c-app .c-tagline::after{content:'';width:28px;height:1px;background:currentColor;opacity:.45}
+.c-app .c-loc-hero{font-weight:500}
+.c-app .c-sched{font-size:14px;font-weight:500;opacity:.75;margin-top:-6px}
+.c-app .c-hero .c-cta{min-height:54px;border-radius:14px;font-size:16.5px;letter-spacing:.01em}
+.c-app .c-cta-hero{box-shadow:0 14px 28px -14px rgba(0,0,0,.5)}
+.c-app .c-hero .c-cta-btn{background:transparent;color:var(--c-hero-ink);border:1px solid color-mix(in srgb,var(--c-hero-ink) 45%,transparent)}
+.c-app .c-hero-extras{display:flex;justify-content:center;gap:0;margin-top:18px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--c-hero-ink) 18%,transparent)}
+.c-app .c-hero-extras .c-wa,.c-app .c-hero-extras .c-help-link{flex:1;flex-direction:column;gap:6px;min-height:58px;padding:8px 4px;border:0;background:transparent;font-size:12.5px;font-weight:600;line-height:1.25;opacity:.88}
+.c-app .c-hero-extras>*+*{border-left:1px solid color-mix(in srgb,var(--c-hero-ink) 18%,transparent)!important;border-radius:0}
+
+/* ---- home ---- */
+.c-app .c-home-in{padding-top:calc(48px + env(safe-area-inset-top))}
+.c-app .c-home-in>.c-h1,.c-app .c-home-in>.c-lead{text-align:center}
+.c-app .c-home-in>.c-lead{margin:-6px 0 28px}
+.c-app .c-tile{align-items:center;text-align:center;min-height:0;padding:56px 22px 26px;border-radius:22px;box-shadow:var(--c-lift)}
+.c-app .c-tile-logo{margin:0 0 6px;width:88px;height:88px;box-shadow:0 0 0 1px color-mix(in srgb,var(--c-hero-ink) 45%,transparent),0 0 0 6px color-mix(in srgb,var(--c-hero-ink) 9%,transparent)}
+.c-app .c-tile-name{margin-top:8px;font-size:28px}
+.c-app .c-status{top:14px;right:14px;font-size:12px}
+
+/* ---- order page header ---- */
+.c-app.c-order .c-bar{padding-bottom:50px}
+.c-app.c-order .c-bar-mark .c-mark-name{font-size:21px}
+.c-app.c-order .c-bar-mark .c-logo{box-shadow:0 0 0 1px color-mix(in srgb,var(--c-hero-ink) 50%,transparent)}
+.c-app.c-order .c-bar-meta{font-size:13px;opacity:.82}
+.c-app.c-order .c-page{border-radius:26px 26px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.14);padding-top:14px}
+
+/* tabs as a quiet underline */
+.c-app .c-tabs{gap:0;margin-bottom:20px;padding:0;border:0;border-bottom:1px solid var(--c-hair);border-radius:0;background:transparent}
+.c-app .c-tab{position:relative;min-height:48px;border-radius:0;color:var(--c-muted);font-size:15px;font-weight:600}
+.c-app .c-tab.on{background:transparent;color:var(--c-ink)}
+.c-app .c-tab.on::after{content:'';position:absolute;left:22%;right:22%;bottom:-1px;height:2px;border-radius:2px;background:var(--c-btn)}
+
+.c-app .c-bulk-promo{border:1px solid var(--c-hair);background:var(--c-surface);box-shadow:var(--c-lift);border-radius:16px}
+.c-app .c-bulk-promo-text b{font-family:var(--c-display);font-weight:580;font-size:17px}
+.c-app .c-bulk-promo-text small{font-size:13px}
+
+/* filters */
+.c-app .c-cats .c-chip,.c-app .c-diet-chips .c-chip{min-height:36px;height:36px;border-width:1px;border-color:var(--c-hair);background:var(--c-surface);color:var(--c-ink);font-weight:600}
+.c-app .c-cats .c-cat-chips .c-chip{background:var(--c-surface)}
+.c-app .c-diet-chips .c-chip.sym{width:36px;min-width:36px}
+.c-app .c-cats .c-diet-chips .c-chip.on:not(.sym){background:var(--c-btn);color:var(--c-btn-ink);border-color:transparent}
+
+/* ---- section titles + menu ---- */
+.c-app .c-cat{margin:34px 0 12px;font-size:20px}
+.c-app .c-cat::after{background:var(--c-hair)}
+.c-app ul.c-menu{gap:14px}
+.c-app ul.c-menu .c-dish,.c-app ul.c-menu .c-dish.on{border-color:var(--c-hair);border-radius:16px;box-shadow:var(--c-lift)}
+.c-app ul.c-menu .c-dish.on{border-color:var(--c-accent-solid)}
+.c-app ul.c-menu .c-dish-main{gap:3px;padding:12px 13px 8px}
+.c-app ul.c-menu .c-dish-name{font-size:15.5px;font-weight:620}
+.c-app .c-dish-price{opacity:1;color:var(--c-muted);font-weight:500}
+.c-app .c-add{min-height:40px;border-width:1px;border-color:color-mix(in srgb,var(--c-ink) 28%,transparent);border-radius:10px;background:var(--c-surface);font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+.c-app .c-step{width:40px;height:40px;border-radius:10px}
+/* no dish photos: a refined printed-menu list */
+.c-app ul.c-menu.c-menu-list{grid-template-columns:1fr;gap:0;padding:2px 16px;border-radius:18px;background:var(--c-surface);border:1px solid var(--c-hair);box-shadow:var(--c-lift)}
+.c-app ul.c-menu.c-menu-list .c-dish,.c-app ul.c-menu.c-menu-list .c-dish.on{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:14px;padding:16px 0;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
+.c-app ul.c-menu.c-menu-list .c-dish+.c-dish{border-top:1px solid var(--c-hair)}
+.c-app ul.c-menu.c-menu-list .c-dish-main{flex:1 1 0;padding:0}
+.c-app ul.c-menu.c-menu-list .c-dish-name{font-size:16.5px}
+.c-app ul.c-menu.c-menu-list .c-qty{flex:0 0 auto;padding:0;justify-content:flex-end}
+.c-app ul.c-menu.c-menu-list .c-add{width:88px}
+.c-app ul.c-menu.c-menu-list .c-subline{flex:1 0 100%;padding:10px 0 0;margin-top:10px}
+.c-app ul.c-menu.c-menu-list .c-subline .c-qty{justify-content:flex-end}
+
+/* ---- form controls ---- */
+.c-app .c-input{min-height:52px;border-width:1px;border-color:color-mix(in srgb,var(--c-ink) 14%,transparent);border-radius:12px;box-shadow:none}
+.c-app .c-input:focus{border-color:var(--c-ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-accent-solid) 40%,transparent)}
+.c-app .c-field>span,.c-app .c-field>legend{font-size:13px;font-weight:650;letter-spacing:.02em}
+.c-app .c-chip{border-width:1px;border-radius:12px}
+.c-app .c-chip.on{box-shadow:none}
+.c-app .c-day{border-width:1px;border-color:var(--c-hair);border-radius:14px}
+.c-app .c-day.on{box-shadow:0 10px 20px -10px color-mix(in srgb,var(--c-ink) 45%,transparent)}
+.c-app .c-btn,.c-app .c-coupon-row .c-btn{border-radius:12px;font-size:15px}
+.c-app .c-btn-line{border-width:1px;border-color:color-mix(in srgb,var(--c-ink) 26%,transparent)}
+.c-app .c-summary{border-color:var(--c-hair);box-shadow:var(--c-lift);gap:9px;padding:18px}
+.c-app .c-cart{border-radius:20px}
+.c-app .c-cart .c-cta{border-radius:13px}
+
+/* ---- orders, tracking, dialogs ---- */
+.c-app .c-mine-row,.c-app .c-result,.c-app .c-ordlist li,.c-app .c-help{border-color:var(--c-hair);box-shadow:var(--c-lift)}
+.c-app .c-mine-row{border-radius:16px}
+.c-app .c-mine-pages .c-btn{min-height:42px}
+.c-app .c-dialog{border-radius:24px}
+.c-app .c-sheet{border-radius:24px 24px 0 0}
+.c-app .c-hero-brand .c-loc-hero{margin-top:2px}
+
+/* popups slide in but are never see-through while doing it */
+@keyframes c-pop{from{transform:scale(.97) translateY(8px)}to{transform:none}}
+/* the dim backdrop appears at once, so a popup is never drawn half see-through */
+@keyframes c-fade{from{opacity:1}to{opacity:1}}
+
+/* phone: the restaurant hero is only as tall as its content */
+@media(max-width:619px){
+  .c-app .c-hero{min-height:0;gap:20px}
+  .c-app .c-logo-lg{width:92px;height:92px}
+}
+
+/* photo-led hero: used when the restaurant has a dish photo */
+.c-app .c-hero.has-photo{padding-top:0;justify-content:flex-start;gap:18px}
+.c-app .c-hero.has-photo>.c-hero-photo{display:block;width:calc(100% + 40px);max-width:none;margin:0 -20px;height:38svh;min-height:240px;max-height:420px;object-fit:cover;-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.c-app .c-hero.has-photo::after{content:none}
+.c-app .c-hero.has-photo>.c-pills{position:absolute;top:calc(14px + env(safe-area-inset-top));left:0;right:0;padding:0 14px;box-sizing:border-box}
+.c-app .c-hero.has-photo .c-pill-link{background:color-mix(in srgb,var(--c-hero-btn-ink) 30%,rgba(0,0,0,.55));color:#fff;border-color:rgba(255,255,255,.3);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.c-app .c-hero.has-photo .c-pill-link.on{background:rgba(0,0,0,.72);border-color:#fff}
+.c-app .c-hero.has-photo .c-hero-brand{position:relative;margin-top:-92px;gap:8px}
+.c-app .c-hero.has-photo .c-logo-lg{width:76px;height:76px}
+.c-app .c-hero.has-photo .c-wordmark{font-size:clamp(30px,9vw,44px)}

@@ -4,6 +4,7 @@ import { qrMatrix } from './qr'
 import { FEAST } from './names'
 import { useRestaurants, themeStyle, logoFor, Mark, wordmarkLines, closedText, dayParts, deliveryText, scheduleLabel, usePageBrand, zonedNow } from './restaurants'
 import './public.css'
+import './premium-public.css'
 
 const PAYMENTS = ['Cash on delivery', 'UPI']
 const STEPS = [['New', 'Received'], ['Cooking', 'Cooking'], ['Ready', 'Ready'], ['Delivered', 'Delivered']]
@@ -110,8 +111,17 @@ function RestaurantLanding({ r, list, onStaff }) {
   usePageBrand(r)
   const [savedRef] = useState(() => readSaved(r.slug))
   const lines = wordmarkLines(r.name)
+  const [shot, setShot] = useState(null) // a published dish's own photo leads the page
+  useEffect(() => {
+    let alive = true
+    setShot(null)
+    supabase?.from('recipes').select('image_url').eq('restaurant_id', r.id).eq('is_published', true).order('name')
+      .then(({ data }) => { if (alive) setShot((data || []).find(d => d.image_url)?.image_url || null) })
+    return () => { alive = false }
+  }, [r.id])
   return <div className="c-app c-landing" style={themeStyle(r.slug)}>
-    <section className="c-hero">
+    <section className={shot ? 'c-hero has-photo' : 'c-hero'}>
+      {shot && <img className="c-hero-photo" src={shot} alt="" onError={() => setShot(null)} />}
       <SwitchPills list={list} current={r.slug} />
       <div className="c-hero-brand">
         <img className="c-logo c-logo-lg" src={logoFor(r.slug)} alt={`${r.name} logo`} width="112" height="112" />
@@ -283,7 +293,7 @@ function OrderPage({ r, list }) {
       setDeliveryDate(cur => list.includes(cur) ? cur : (list[0] || ''))
     })
   }
-  const scheduleKey = JSON.stringify([r.delivery_mode, r.delivery_weekdays, r.delivery_anchor, r.advance_days, r.allow_same_day, r.order_cutoff])
+  const scheduleKey = JSON.stringify([r.delivery_mode, r.delivery_weekdays, r.delivery_days, r.delivery_anchor, r.advance_days, r.allow_same_day, r.order_cutoff])
   useEffect(() => { if (isOpen) loadDays() }, [r.slug, isOpen, scheduleKey])
 
   const dishes = menu || []
@@ -439,12 +449,12 @@ function OrderPage({ r, list }) {
             {menu && menu.length > 0 && <div className="c-cats">{menu.some(d => d.diet) && <DietChips value={diet} onChange={setDiet} />}{menu.length > 15 && <input className="c-input c-dish-search" type="search" aria-label="Search dishes" placeholder="Search dishes" value={dishQ} onChange={e => setDishQ(e.target.value)} />}{groups.length > 1 && <div className="c-chips c-cat-chips" role="navigation" aria-label="Menu sections">{groups.map(([category]) => <button type="button" key={category} className="c-chip" onClick={() => { const el = document.getElementById('cat-' + category.replace(/\s+/g, '-')); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }) }}>{category}</button>)}</div>}</div>}
             {groups.map(([category, items]) => <section key={category} id={'cat-' + category.replace(/\s+/g, '-')}>
               <h2 className="c-h2 c-cat">{category}</h2>
-              <ul className="c-menu">{items.map(d => {
+              <ul className={dishes.some(x => x.image_url) ? 'c-menu' : 'c-menu c-menu-list'}>{items.map(d => {
                 const hasOpts = needsSheet(d), n = hasOpts ? 0 : (qty[d.id] || 0), left = leftOf(d)
                 const out = soldOut(d) || left === 0
                 const sub = picked.filter(l => l.dish.id === d.id && hasOpts)
                 return <li key={d.id} className={n || sub.length ? 'c-dish on' : out ? 'c-dish sold' : 'c-dish'}>
-                  {d.image_url ? <img className="c-dish-photo" src={d.image_url} alt="" loading="lazy" width="160" height="120" /> : <div className="c-dish-photo c-dish-ph" aria-hidden="true"><span>{(d.name || '?').trim().charAt(0).toUpperCase()}</span></div>}
+                  {d.image_url ? <img className="c-dish-photo" src={d.image_url} alt="" loading="lazy" width="160" height="120" /> : !dishes.some(x => x.image_url) ? null : <div className="c-dish-photo c-dish-ph" aria-hidden="true"><span>{(d.name || '?').trim().charAt(0).toUpperCase()}</span></div>}
                   <div className="c-dish-main"><span className="c-dish-name"><DietDot diet={d.diet} />{d.name}</span><span className="c-dish-price">{hasHalf(d) ? `Full ${money(d.selling_price)} · Half ${money(halfPrice(d))}` : <>{hasOpts ? 'from ' : ''}{money(d.selling_price)}</>}</span>{soldOut(d) ? <span className="c-soldout">Sold out today</span> : left === 0 ? <span className="c-soldout">Sold out for this day</span> : left != null && left <= 5 ? <span className="c-left">Only {left} left</span> : null}</div>
                   <div className="c-qty">{out ? null : (n === 0 || hasOpts)
                     ? <button type="button" className="c-add" onClick={() => addDish(d)} aria-label={`Add ${d.name}`} disabled={!canAdd(d)}>Add</button>
@@ -768,8 +778,8 @@ function BulkOrderPage({ r, list }) {
         {menu.note && <p className="c-note c-bulk-note">{menu.note}</p>}
         {!items.length && <p className="c-note">The Big Table menu is empty. Please check back soon.</p>}
         {allItems.some(i => i.diet) && <DietChips value={diet} onChange={setDiet} />}
-        <ul className="c-menu c-bulk-menu">{items.map(i => { const q = qty[i.id] || 0, min = Number(i.min_qty || 1); return <li key={i.id} className={q > 0 ? 'c-dish on' : 'c-dish'}>
-          {i.image_url ? <img className="c-dish-photo" src={i.image_url} alt="" loading="lazy" width="160" height="120" /> : <div className="c-dish-photo c-dish-ph" aria-hidden="true"><span>{(i.name || '?').trim().charAt(0).toUpperCase()}</span></div>}
+        <ul className={allItems.some(x => x.image_url) ? 'c-menu c-bulk-menu' : 'c-menu c-menu-list c-bulk-menu'}>{items.map(i => { const q = qty[i.id] || 0, min = Number(i.min_qty || 1); return <li key={i.id} className={q > 0 ? 'c-dish on' : 'c-dish'}>
+          {i.image_url ? <img className="c-dish-photo" src={i.image_url} alt="" loading="lazy" width="160" height="120" /> : !allItems.some(x => x.image_url) ? null : <div className="c-dish-photo c-dish-ph" aria-hidden="true"><span>{(i.name || '?').trim().charAt(0).toUpperCase()}</span></div>}
           <div className="c-dish-main"><span className="c-dish-name"><DietDot diet={i.diet} />{i.name}</span>{i.description && <span className="c-dish-price">{i.description}</span>}
             <span className="c-dish-price">{money(i.price)} per plate · min {min}</span>
             {(i.tiers || []).length > 0 && <span className="c-bulk-tiers">{(i.tiers || []).map(t => `${money(t.price)} from ${t.qty}`).join(' · ')}</span>}</div>
@@ -827,7 +837,7 @@ function BulkOrderPage({ r, list }) {
 function OrderDialog({ r, order, copied, onCopy, onClose, payStatus, payClaimed, payReason, onClaimed, feePending }) {
   const done = useRef(null)
   useEffect(() => {
-    done.current && done.current.focus()
+    done.current && done.current.focus({ preventScroll: true })
     const onKey = (e) => { if (e.key === 'Escape') onClose() }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
