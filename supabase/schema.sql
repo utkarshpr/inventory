@@ -150,6 +150,9 @@ do $$ begin
   alter table public.restaurants add constraint restaurants_weekdays_check check (delivery_weekdays <@ array[0,1,2,3,4,5,6]::smallint[]);
 exception when duplicate_object then null; end $$;
 
+-- the dish whose photo leads the restaurant page (null = first dish with a photo)
+alter table public.restaurants add column if not exists hero_recipe_id uuid references public.recipes(id) on delete set null;
+
 alter table public.orders add column if not exists delivery_date date;
 alter table public.orders add column if not exists cancel_reason text;
 alter table public.orders add column if not exists coupon_code text;

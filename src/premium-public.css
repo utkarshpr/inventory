@@ -128,3 +128,11 @@
 .c-app .c-hero.has-photo .c-hero-brand{position:relative;margin-top:-92px;gap:8px}
 .c-app .c-hero.has-photo .c-logo-lg{width:76px;height:76px}
 .c-app .c-hero.has-photo .c-wordmark{font-size:clamp(30px,9vw,44px)}
+
+/* easier reading: darker grey, nothing tiny */
+.c-app .c-sub,.c-app .c-note,.c-app .c-field small,.c-app .c-staff{color:color-mix(in srgb,var(--c-ink) 74%,var(--c-bg))}
+.c-app .c-soldout,.c-app .c-left{font-size:13px}
+.c-app .c-tagline{font-size:13px;opacity:.95}
+.c-app .c-hero .c-sched{opacity:.95}
+.c-app .c-hero-extras .c-wa,.c-app .c-hero-extras .c-help-link{font-size:13.5px;opacity:1}
+.c-app .c-claim-field small,.c-app .c-claim-note{font-size:13.5px;opacity:.92}

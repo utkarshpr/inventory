@@ -115,10 +115,10 @@ function RestaurantLanding({ r, list, onStaff }) {
   useEffect(() => {
     let alive = true
     setShot(null)
-    supabase?.from('recipes').select('image_url').eq('restaurant_id', r.id).eq('is_published', true).order('name')
-      .then(({ data }) => { if (alive) setShot((data || []).find(d => d.image_url)?.image_url || null) })
+    supabase?.from('recipes').select('id,image_url').eq('restaurant_id', r.id).eq('is_published', true).order('name')
+      .then(({ data }) => { if (alive) { const withPhoto = (data || []).filter(d => d.image_url); setShot((withPhoto.find(d => d.id === r.hero_recipe_id) || withPhoto[0])?.image_url || null) } })
     return () => { alive = false }
-  }, [r.id])
+  }, [r.id, r.hero_recipe_id])
   return <div className="c-app c-landing" style={themeStyle(r.slug)}>
     <section className={shot ? 'c-hero has-photo' : 'c-hero'}>
       {shot && <img className="c-hero-photo" src={shot} alt="" onError={() => setShot(null)} />}

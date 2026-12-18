@@ -95,6 +95,9 @@ function DatePicker({ today, picked, onChange }) {
     <div className="rset-cal-foot"><small>{picked.length} date{picked.length === 1 ? '' : 's'} picked</small>{picked.length > 0 && <button type="button" className="text-btn" onClick={() => onChange([])}>Clear all</button>}</div>
   </div>
 }
+export function Fold({ title, hint, open, children }) {
+  return <details className="set-fold" open={open}><summary><span><b>{title}</b>{hint && <small>{hint}</small>}</span></summary><div className="set-fold-body">{children}</div></details>
+}
 export function RestaurantSettings({ r, secrets, onSave }) {
   const todayIso = zonedNow(r.timezone || 'Asia/Kolkata').date
   const init = () => ({ chargeMode: r.charge_mode || 'fixed', fee: String(r.delivery_fee == null ? 0 : r.delivery_fee), freeAbove: r.free_delivery_above == null ? '' : String(r.free_delivery_above), prep: r.prep_minutes == null ? '' : String(r.prep_minutes), unpaidCancel: r.unpaid_cancel_minutes == null ? '' : String(r.unpaid_cancel_minutes), mode: r.delivery_mode || 'daily', weekdays: r.delivery_weekdays || [], days: (r.delivery_days || []).filter(d => d >= todayIso), anchor: r.delivery_anchor || todayIso, ahead: r.advance_days == null ? 6 : r.advance_days, sameDay: r.allow_same_day !== false, cutoff: (r.order_cutoff || '').slice(0, 5), whatsapp: r.whatsapp_url || '', review: r.review_url || '', help: r.help_whatsapp || '', upi: r.upi_id || '', upiPersonal: Boolean(r.upi_personal), lowStock: r.low_stock_alerts !== false, minOrder: String(r.min_order_value == null ? 0 : r.min_order_value), topic: (secrets && secrets.alert_topic) || '' })
@@ -131,8 +134,10 @@ export function RestaurantSettings({ r, secrets, onSave }) {
     if (customEmpty || datesEmpty || !waOk || !reviewOkF || !helpOkF || !topicOk || !minOk || !upiOk || !feeOk || !freeOk || !prepOk || !cancelOk) return
     onSave({ charge_mode: f.chargeMode, delivery_fee: Number(f.fee || 0), free_delivery_above: f.freeAbove === '' ? null : Number(f.freeAbove), prep_minutes: f.prep === '' ? null : Number(f.prep), unpaid_cancel_minutes: f.unpaidCancel === '' ? null : Number(f.unpaidCancel), delivery_mode: f.mode, delivery_weekdays: f.mode === 'custom' ? f.weekdays : [], delivery_anchor: f.mode === 'alternate' ? f.anchor : null, ...(f.mode === 'dates' ? { delivery_days: [...f.days].sort() } : {}), advance_days: Number(f.ahead), allow_same_day: f.sameDay, order_cutoff: f.cutoff || null, whatsapp_url: f.whatsapp.trim() || null, review_url: f.review.trim() || null, help_whatsapp: normHelp(f.help) || null, upi_id: f.upi.trim() || null, upi_personal: f.upiPersonal, low_stock_alerts: f.lowStock, min_order_value: Number(f.minOrder || 0) }, { alert_topic: f.topic.trim() || null })
   }
-  return <form className="panel rset" onSubmit={submit}>
-    <div className="panel-heading"><div><h3>Delivery days · {r.name}</h3><p>Customers can only pick these days when ordering. This changes {r.name} only.</p></div></div>
+  const blocked = [(customEmpty || datesEmpty) && 'Delivery days', (!minOk || !feeOk || !freeOk || !prepOk || !cancelOk) && 'Charges and order rules', !upiOk && 'UPI payments', !topicOk && 'Alerts', (!waOk || !reviewOkF || !helpOkF) && 'Customer links'].filter(Boolean)
+  return <form className="rset" onSubmit={submit} onInvalidCapture={e => { const d = e.target.closest('details'); if (d) d.open = true }}>
+    <h2 className="set-title">{r.name}</h2>
+    <Fold title="Delivery days" hint="Which days customers can order for">
     <div className="rset-body">
       <div className="rset-modes" role="radiogroup" aria-label="Delivery schedule">
         {[['daily', 'Every day'], ['alternate', 'Alternate days'], ['custom', 'Weekdays'], ['dates', 'Pick dates']].map(([v, label]) => <label key={v} className={f.mode === v ? 'rset-mode on' : 'rset-mode'}><input type="radio" name="delivery-mode" checked={f.mode === v} onChange={() => set({ mode: v })} />{label}</label>)}
@@ -161,6 +166,10 @@ export function RestaurantSettings({ r, secrets, onSave }) {
           : <p>No days. Customers can't order until you add delivery days.</p>}
       </div>
 
+    </div>
+    </Fold>
+    <Fold title="Charges and order rules" hint="Minimum order, delivery charge, timings">
+    <div className="rset-body">
       <label className="rset-field">Minimum order (₹)
         <input type="number" min="0" step="1" inputMode="numeric" value={f.minOrder} onChange={e => set({ minOrder: e.target.value })} />
         <small>Customers can't place an order below this amount. 0 means no minimum.</small></label>
@@ -180,7 +189,10 @@ export function RestaurantSettings({ r, secrets, onSave }) {
         <label className="rset-field">Cancel unpaid UPI orders after (minutes)<input type="number" min="5" max="1440" inputMode="numeric" aria-label="Cancel unpaid UPI after" value={f.unpaidCancel} onChange={e => set({ unpaidCancel: e.target.value })} placeholder="never" /><small>Only for UPI orders where the customer has not paid or said they paid. Empty means never.</small></label>
       </div>
       {(!prepOk || !cancelOk) && <p className="rset-warn" role="alert">Preparation time: 5 to 480 minutes. Cancel after: 5 to 1440 minutes.</p>}
-      <label className="rset-check rset-lowstock"><input type="checkbox" aria-label="Low-stock alerts" checked={f.lowStock} onChange={e => set({ lowStock: e.target.checked })} />Alert me when an ingredient runs low <small>A notification once when stock falls to its reorder level. {r.name} only.</small></label>
+    </div>
+    </Fold>
+    <Fold title="UPI payments" hint="UPI ID and on or off">
+    <div className="rset-body">
       <div className="rset-switch"><div><b>Accept UPI payments</b><small>{r.upi_enabled === false ? 'UPI is off. Customers can only choose cash on delivery.' : 'Customers can pay by UPI. Switch off if UPI is down; orders already placed are not affected.'}</small></div>
         <button type="button" role="switch" aria-checked={r.upi_enabled !== false} aria-label="Accept UPI payments" className={r.upi_enabled === false ? 'switch' : 'switch on ok'} onClick={() => onSave({ upi_enabled: r.upi_enabled === false })}><i/></button></div>
       <label className="rset-field">UPI ID for {r.name}
@@ -188,8 +200,11 @@ export function RestaurantSettings({ r, secrets, onSave }) {
         <small>Customers who choose UPI get a "Pay with UPI" button for this ID. Leave empty to hide it. Each restaurant has its own.</small></label>
       <label className="rset-check rset-lowstock"><input type="checkbox" aria-label="Personal UPI ID" checked={f.upiPersonal} onChange={e => set({ upiPersonal: e.target.checked })} />This is a personal UPI ID, not a business one <small>UPI apps often show "request type not supported" when a personal ID gets a pre-filled amount. Tick this and the Pay button and QR leave the amount out. The customer types it, and we show them exactly how much. A business (merchant) UPI ID fills the amount in on its own.</small></label>
       {!upiOk && <p className="rset-warn" role="alert">That doesn't look like a UPI ID. It looks like name@bank.</p>}
-      {!minOk && <p className="rset-warn" role="alert">The minimum order can't be negative.</p>}
-
+    </div>
+    </Fold>
+    <Fold title="Alerts" hint="Low stock and phone notifications">
+    <div className="rset-body">
+      <label className="rset-check rset-lowstock"><input type="checkbox" aria-label="Low-stock alerts" checked={f.lowStock} onChange={e => set({ lowStock: e.target.checked })} />Alert me when an ingredient runs low <small>A notification once when stock falls to its reorder level. {r.name} only.</small></label>
       <div className="rset-alerts">
         <b>Phone alerts</b>
         <p>Get a notification on your phone for every new customer order at {r.name}, even when the dashboard is closed. Free, using the ntfy app.</p>
@@ -205,6 +220,10 @@ export function RestaurantSettings({ r, secrets, onSave }) {
         {!topicOk && <p className="rset-warn" role="alert">Use 8 to 64 letters, numbers, dashes or underscores.</p>}
       </div>
 
+    </div>
+    </Fold>
+    <Fold title="Customer links" hint="WhatsApp, reviews and ratings">
+    <div className="rset-body">
       <label className="rset-field rset-wa">WhatsApp group link
         <input type="url" inputMode="url" placeholder="https://chat.whatsapp.com/…" value={f.whatsapp} onChange={e => set({ whatsapp: e.target.value })} />
         <small>Shown as "Join our WhatsApp group" on {r.name}'s pages.</small></label>
@@ -220,14 +239,24 @@ export function RestaurantSettings({ r, secrets, onSave }) {
         <small>Customers see "Leave us a Google review" on {r.name}'s main page, and a review card after their order is delivered. Leave empty to hide it.</small></label>
       {!reviewOkF && <p className="rset-warn" role="alert">Use the Google review link (it starts with https://g.page/ or https://www.google.com/).</p>}
 
-      <button className="primary rset-save" disabled={customEmpty || !waOk || !reviewOkF || !helpOkF || !topicOk || !minOk}>Save for {r.name}</button>
     </div>
+    </Fold>
+    {blocked.length > 0 && <p className="rset-warn" role="alert">Fix {blocked.join(', ')} before saving.</p>}
+    <button className="primary rset-save" disabled={blocked.length > 0}>Save for {r.name}</button>
   </form>
 }
 
 /* Is the kitchen screen ready to catch orders? Connection, sound and screen-awake at a glance. */
-export function LiveStrip({ snoozed, snoozeUntil, onSnooze, onResume, live, soundOn, soundReady, onSound, onUnlock, awake, awakeSupported, onAwake }) {
-  return <div className="live-strip" role="status">
+export function LiveStrip({ open, snoozed, snoozeUntil, onSnooze, onResume, live, soundOn, soundReady, onSound, onUnlock, awake, awakeSupported, onAwake }) {
+  if (!open) {   // closed: only the things that need action stay on screen
+    if (live && !snoozed && !(soundOn && !soundReady)) return null
+    return <div className="live-strip" role="status">
+      {!live && <span className="ls-pill bad"><i aria-hidden="true" />Offline. New orders may not show. Reconnecting…</span>}
+      {soundOn && snoozed && <button type="button" className="ls-chip warn" onClick={onResume}>Sound paused · Resume</button>}
+      {soundOn && !soundReady && <button type="button" className="ls-chip warn" onClick={onUnlock}>Tap to enable sound</button>}
+    </div>
+  }
+  return <div className="live-strip open" id="alert-controls" role="status">
     <span className={live ? 'ls-pill ok' : 'ls-pill bad'}><i aria-hidden="true" />{live ? 'Live' : 'Offline. New orders may not show. Reconnecting…'}</span>
     <button type="button" className={soundOn ? 'ls-chip on' : 'ls-chip'} aria-pressed={soundOn} onClick={onSound}>{soundOn ? 'Sound on' : 'Sound off'}</button>
     {soundOn && !snoozed && onSnooze && <><button type="button" className="ls-chip" onClick={() => onSnooze(15)}>Snooze 15 min</button><button type="button" className="ls-chip" onClick={() => onSnooze(0)}>Mute tonight</button></>}
