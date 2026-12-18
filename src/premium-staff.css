@@ -270,3 +270,10 @@
   .app-shell .rset-row{align-items:flex-start}
   .app-shell .rset-row>.rset-check{margin-top:23px}
 }
+
+/* phone: give the popup's shadow room, so its scroll box doesn't cut it into a grey rectangle */
+@media(max-width:760px){
+  .oa-stack.oa-stack{left:0;transform:none;width:100%;padding:40px 12px 16px;bottom:calc(60px + env(safe-area-inset-bottom));pointer-events:none}
+  .oa-stack.oa-stack>*{pointer-events:auto}
+  .app-shell .oa-card{box-shadow:0 8px 28px rgba(20,10,5,.32)}
+}
