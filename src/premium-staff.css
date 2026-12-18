@@ -184,3 +184,7 @@
 .app-shell .rset-cal-grid>button.on{background:#7C2D12;color:#fff}
 .app-shell .rset-cal button:disabled{opacity:.3;cursor:default}
 .app-shell .rset-cal-foot{min-height:32px}
+
+/* open the customer's own page */
+.app-shell .sidebar .view-customer{display:flex;align-items:center;gap:10px;text-decoration:none}
+.more-sheet a.view-customer{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 16px;border-radius:16px;background:#7C2D12;color:#fff;font-weight:650;text-decoration:none}
