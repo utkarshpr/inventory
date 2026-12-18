@@ -277,3 +277,9 @@
   .oa-stack.oa-stack>*{pointer-events:auto}
   .app-shell .oa-card{box-shadow:0 8px 28px rgba(20,10,5,.32)}
 }
+
+/* dish photo buttons: one baseline, and the "leads your page" note on its own line */
+.app-shell .rc-btns{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px}
+.app-shell .rc-btns>.rc-lead{order:1;flex:1 0 100%}
+.app-shell .rc-btns>.rc-lead+.text-btn{order:2;padding-left:0}
+.app-shell .rc-btns>.rc-lead-note{order:3;flex:1 0 100%}
